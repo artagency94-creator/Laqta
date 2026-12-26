@@ -639,6 +639,7 @@
       progress: readStore("progress", {}) || {},
       theme: readStore("theme", "dark") || "dark",
       typeFilter: "all",
+      dockMode: "home",
       query: "",
       sort: "default",
       heroIdx: 0,
@@ -686,6 +687,12 @@
       return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
 
+    function syncDock() {
+      document.querySelectorAll("#dock button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.dock === state.dockMode);
+      });
+    }
+
     function toggleFav(id) {
       if (isFav(id)) {
         state.favs = state.favs.filter((x) => x !== id);
@@ -717,7 +724,8 @@
 
     function renderHero() {
       const list = state.media.slice(0, 4);
-      const item = list[state.heroIdx % list.length] || state.media[0];
+      const activeIndex = list.length ? (state.heroIdx % list.length) : 0;
+      const item = list[activeIndex] || state.media[0];
       if (!item) return;
       $("heroQuality").textContent = item.quality || "4K";
       $("heroLive").style.display = item.isLive ? "inline-flex" : "none";
@@ -730,7 +738,7 @@
       list.forEach((_, idx) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "dot" + (idx === (state.heroIdx % list.length) ? " active" : "");
+        b.className = "dot" + (idx === activeIndex ? " active" : "");
         bindTap(b, () => { state.heroIdx = idx; renderHero(); });
         dots.appendChild(b);
       });
@@ -834,6 +842,7 @@
       renderTop10();
       renderCatalog();
       renderAdmin();
+      syncDock();
     }
 
     function openDetails(id) {
@@ -930,8 +939,12 @@
       state.playing = true;
       state.lastTick = performance.now();
 
+      const qSel = $("qualitySelect");
+      const hasQuality = Array.from(qSel.options).some((o) => o.value === item.quality);
+      qSel.value = hasQuality ? item.quality : "1080p FHD";
+
       $("pTitle").textContent = item.title;
-      $("pMeta").textContent = `${labelType(item.type)} • ${item.quality} • منتظر الاسدي`;
+      $("pMeta").textContent = `${labelType(item.type)} • ${qSel.value} • منتظر الاسدي`;
 
       const video = $("videoEl");
       if (url) {
@@ -952,6 +965,7 @@
     function restoreLibrary() {
       state.media = cloneSeed();
       state.typeFilter = "all";
+      state.dockMode = "home";
       state.query = "";
       state.sort = "default";
       $("searchInput").value = "";
@@ -985,15 +999,18 @@
     document.querySelectorAll(".cat-btn").forEach((btn) => {
       bindTap(btn, () => {
         state.typeFilter = btn.dataset.type || "all";
+        state.dockMode = state.typeFilter === "all" ? "home" : "browse";
         document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b === btn));
         renderCatalog();
+        syncDock();
       });
     });
 
     document.querySelectorAll("#dock button").forEach((btn) => {
       bindTap(btn, () => {
         const mode = btn.dataset.dock;
-        document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("active", b === btn));
+        state.dockMode = mode;
+        syncDock();
         if (mode === "home") { restoreLibrary(); window.scrollTo({ top: 0, behavior: "smooth" }); }
         if (mode === "search") { $("catalogSection").scrollIntoView({ behavior: "smooth" }); setTimeout(() => $("searchInput").focus(), 180); }
         if (mode === "more") { $("pinInput").value = ""; openModal("pinModal"); }
