@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>لقطة كارد | بطاقات، لايف، ألعاب، PC، الوطني والجزيرة</title>
+  <style>
+    :root {
+      --bg: #08090d;
+      --surface: #11141c;
+      --surface-2: #181c26;
+      --surface-3: #222736;
+      --ink: #f5f7fb;
+      --muted: #9aa3b5;
+      --line: rgba(255, 255, 255, 0.12);
+      --gold: #f5b700;
+      --gold-ink: #08090d;
+      --gold-soft: rgba(245, 183, 0, 0.15);
+      --ok: #22c55e;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+    body.light {
+      --bg: #f2f4f8;
+      --surface: #ffffff;
+      --surface-2: #eaedf3;
+      --surface-3: #dde3ee;
+      --ink: #11141c;
+      --muted: #586174;
+      --line: rgba(17, 20, 28, 0.14);
+      --gold-soft: rgba(212, 150, 0, 0.14);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.55;
+      padding-bottom: 92px;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(8, 9, 13, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    body.light .topbar { background: rgba(242, 244, 248, 0.94); }
+    .topbar-inner { max-width: 1200px; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { background: var(--gold); color: var(--gold-ink); font-weight: 900; padding: 5px 12px; border-radius: 10px; font-size: 15px; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 8px 13px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .cat-btn {
+      padding: 7px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line);
+      color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .cat-btn.active { background: var(--gold); color: var(--gold-ink); border-color: transparent; }
+
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 20px; }
+    .hero {
+      border-radius: var(--radius-lg); border: 1px solid var(--line); padding: 22px 18px;
+      background: linear-gradient(150deg, var(--surface-2), var(--surface) 60%, var(--bg));
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .hero h1 { font-size: clamp(22px, 4.5vw, 34px); font-weight: 900; }
+    .hero p { color: var(--muted); font-size: 13px; max-width: 72ch; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 12px; font-weight: 800; }
+
+    .toolbar { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .toolbar { grid-template-columns: 1fr; } }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(245, 183, 0, 0.45); }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; background: var(--gold-soft); color: var(--gold); }
+    .price { font-size: 17px; font-weight: 900; color: var(--gold); }
+    .btn-gold { background: var(--gold); color: var(--gold-ink); padding: 10px 15px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 900; }
+    .btn-soft { background: var(--surface-2); border: 1px solid var(--line); padding: 9px 13px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 800; }
+
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .input, .select { width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; }
+    .item-row {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
+    }
+    .receipt-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+
+    .modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,0.85); }
+    .modal.open { display: flex; }
+    .dialog {
+      width: 100%; max-width: 540px; max-height: 90dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .close-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); font-weight: 900; }
+    .pay-box { background: var(--surface-2); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12px; color: var(--muted); }
+
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      background: var(--surface-3); border: 1px solid var(--line);
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 140;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-row">
+        <div class="brand">
+          <div class="brand-mark">لقطة كارد</div>
+          <div><strong>Laqta Card</strong><small>بغداد — تسليم فوري وتفعيل سريع</small></div>
+        </div>
+        <div class="top-actions">
+          <button class="pill" id="themeBtn" type="button">فاتح</button>
+          <button class="pill" id="ordersBtn" type="button">طلباتي (<span id="ordersCount">0</span>)</button>
+          <button class="pill" id="adminBtn" type="button">الإدارة</button>
+        </div>
+      </div>
+      <nav class="cats" id="catBar" aria-label="أقسام المتجر">
+        <button class="cat-btn active" data-cat="all" type="button">الكل</button>
+        <button class="cat-btn" data-cat="live" type="button">تطبيقات اللايف</button>
+        <button class="cat-btn" data-cat="games" type="button">ألعاب</button>
+        <button class="cat-btn" data-cat="pc" type="button">تطبيقات PC</button>
+        <button class="cat-btn" data-cat="watani" type="button">الوطني</button>
+        <button class="cat-btn" data-cat="jazeera" type="button">الجزيرة</button>
+        <button class="cat-btn" data-cat="balance" type="button">رصيد وشحن</button>
+        <button class="cat-btn" data-cat="cards" type="button">بطاقات إلكترونية</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge">تفعيل مباشر عبر واتساب والمحافظ العراقية</span>
+      <h1>لقطة كارد — بطاقات، لايف، ألعاب، PC، والوطني والجزيرة</h1>
+      <p>اطلب باقتك أو شحنك بضغطة واحدة، ضع رقم الحساب أو المعرف، وأرفق صورة الإيصال ليتم ضغطها وحفظها في سجل طلباتك مع إرسال نص الطلب جاهزاً إلى واتساب.</p>
+      <div class="stats">
+        <div class="stat">المنتجات: <span id="statProducts">0</span></div>
+        <div class="stat">الطلبات: <span id="statOrders">0</span></div>
+        <div class="stat">واتساب الإدارة: <span id="statWa">غير محدد</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <input class="input" id="searchInput" type="search" placeholder="ابحث عن زينا لايف، ببجي، ستيم، الوطني، الجزيرة، أو رصيد..." />
+        <select class="select" id="sortSelect" aria-label="ترتيب المنتجات">
+          <option value="default">الترتيب الافتراضي</option>
+          <option value="price-asc">الأقل سعراً</option>
+          <option value="price-desc">الأعلى سعراً</option>
+        </select>
+        <button class="btn-soft" id="waConfigBtn" type="button">إعداد الواتساب</button>
+      </div>
+      <div class="grid" id="productsGrid"></div>
+    </section>
+
+    <section class="panel" id="ordersPanel" style="display:none;">
+      <div class="dialog-head">
+        <h2>سجل طلباتي</h2>
+        <button class="pill" id="closeOrdersBtn" type="button">إغلاق</button>
+      </div>
+      <div id="ordersList"></div>
+    </section>
+
+    <section class="panel" id="adminPanel" style="display:none;">
+      <div class="dialog-head">
+        <h2>إدارة لقطة كارد (PIN: 2468)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="pill" id="resetSeedBtn" type="button">استعادة المنتجات</button>
+          <button class="pill" id="closeAdminBtn" type="button">إغلاق</button>
+        </div>
+      </div>
+      <form id="addProductForm" class="form-grid">
+        <input class="input" id="pName" placeholder="اسم الباقة أو البطاقة" required />
+        <select class="select" id="pCat">
+          <option value="live">تطبيقات اللايف</option>
+          <option value="games">ألعاب</option>
+          <option value="pc">تطبيقات PC</option>
+          <option value="watani">الوطني</option>
+          <option value="jazeera">الجزيرة</option>
+          <option value="balance">رصيد وشحن</option>
+          <option value="cards">بطاقات إلكترونية</option>
+        </select>
+        <input class="input" id="pPrice" type="number" min="500" step="250" placeholder="السعر (د.ع)" required />
+        <input class="input" id="pNote" placeholder="وصف مختصر" />
+        <button class="btn-gold" type="submit">إضافة منتج</button>
+      </form>
+      <div id="adminProductsList"></div>
+    </section>
+
+    <footer>لقطة كارد للخدمات الرقمية • حقوق <strong>منتظر الاسدي</strong></footer>
+  </main>
+
+  <div class="modal" id="checkoutModal" role="dialog" aria-modal="true">
+    <div class="dialog">
+      <div class="dialog-head">
+        <h3 id="cTitle">إتمام الطلب</h3>
+        <button class="close-btn" id="closeCheckoutBtn" type="button">✕</button>
+      </div>
+      <div class="pay-box" id="payNoteBox">
+        حوّل المبلغ إلى محفظتك المختارة ثم ارفع صورة الإيصال (يتم ضغطها تلقائياً لتسهيل المراجعة).
+      </div>
+      <form id="checkoutForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input class="input" id="cAccount" placeholder="ID الحساب / معرف اللاعب / رقم العداد / رقم الهاتف" required />
+        <select class="select" id="cWallet">
+          <option value="سوبر كي (SuperQi)">سوبر كي (SuperQi)</option>
+          <option value="زين كاش (ZainCash)">زين كاش (ZainCash)</option>
+          <option value="ماستر كارد / Qi">ماستر كارد / Qi</option>
+          <option value="سومر كاش">سومر كاش</option>
+        </select>
+        <input class="input" id="cNote" placeholder="ملاحظة إضافية (اختياري)" />
+        <input class="input" id="cReceipt" type="file" accept="image/*" />
+        <button class="btn-gold" type="submit">حفظ الطلب وإرسال عبر واتساب</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="waModal" role="dialog" aria-modal="true">
+    <div class="dialog" style="max-width:400px;">
+      <div class="dialog-head">
+        <h3>إعداد واتساب الإدارة</h3>
+        <button class="close-btn" id="closeWaBtn" type="button">✕</button>
+      </div>
+      <form id="waForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input class="input" id="waInput" type="tel" placeholder="مثال: 9647700000000" required />
+        <button class="btn-gold" type="submit">حفظ الرقم</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="pinModal" role="dialog" aria-modal="true">
+    <div class="dialog" style="max-width:340px;">
+      <div class="dialog-head">
+        <h3>رمز الإدارة</h3>
+        <button class="close-btn" id="closePinBtn" type="button">✕</button>
+      </div>
+      <form id="pinForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input class="input" id="pinInput" type="password" inputmode="numeric" placeholder="2468" required />
+        <button class="btn-gold" type="submit">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    const PIN = "2468";
+    const KEY_P = "laqta_card_products_v2";
+    const KEY_O = "laqta_card_orders_v2";
+    const KEY_W = "laqta_card_wa_v2";
+    const KEY_T = "laqta_card_theme_v2";
+
+    const SEED = [
+      { id: "live-zaina-1k", cat: "live", name: "عملات زينا لايف — 1,000 عملة", price: 14000, note: "شحن مباشر عبر ID الحساب" },
+      { id: "live-zaina-5k", cat: "live", name: "عملات زينا لايف — 5,000 عملة", price: 68000, note: "تفعيل سريع للهدايا والغرف" },
+      { id: "game-pubg-660", cat: "games", name: "شدات ببجي موبايل — 660 UC", price: 15500, note: "شحن فوري برقم اللاعب (Player ID)" },
+      { id: "game-ff-560", cat: "games", name: "جواهر فري فاير — 560 ألماسة", price: 9500, note: "إضافة مباشرة للحساب" },
+      { id: "game-rbx-800", cat: "games", name: "بطاقة روبلوكس — 800 Robux", price: 17500, note: "كود رقمي للتفعيل الفوري" },
+      { id: "pc-steam-20", cat: "pc", name: "بطاقة Steam Wallet — $20", price: 33000, note: "شحن محفظة ألعاب PC" },
+      { id: "pc-discord-1m", cat: "pc", name: "اشتراك Discord Nitro — شهر", price: 16000, note: "مزايا الصوت والبث لسطح المكتب" },
+      { id: "pc-office-pro", cat: "pc", name: "تفعيل Microsoft 365 / Windows PC", price: 22000, note: "مفتاح تفعيل رقمي للكمبيوتر" },
+      { id: "watani-30", cat: "watani", name: "اشتراك الوطني — 30 أمبير شهري", price: 45000, note: "تفعيل اشتراك خط الوطني داخل بغداد" },
+      { id: "watani-gold", cat: "watani", name: "اشتراك الوطني — باقة ذهبية", price: 65000, note: "أولوية تشغيل وتغطية مستمرة" },
+      { id: "jazeera-1m", cat: "jazeera", name: "اشتراك الجزيرة — شهر واحد", price: 18000, note: "تفعيل سريع للباقة الرياضية والإخبارية" },
+      { id: "jazeera-6m", cat: "jazeera", name: "اشتراك الجزيرة — 6 أشهر", price: 95000, note: "اشتراك نصف سنوي بتكلفة مخفضة" },
+      { id: "bal-10", cat: "balance", name: "رصيد شحن 10,000 د.ع", price: 10500, note: "شحن مباشر للخطوط العراقية" },
+      { id: "bal-25", cat: "balance", name: "رصيد شحن 25,000 د.ع", price: 25500, note: "شحن فوري لجميع الشبكات" },
+      { id: "card-google", cat: "cards", name: "بطاقة Google Play $10", price: 16500, note: "كود رقمي فوري للتطبيقات والألعاب" },
+      { id: "card-apple", cat: "cards", name: "بطاقة App Store / iTunes $15", price: 24500, note: "شحن حسابات آبل بسهولة" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const load = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? f; } catch { return f; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    let products = load(KEY_P, SEED);
+    let orders = load(KEY_O, []);
+    let waPhone = load(KEY_W, "");
+    let activeCat = "all";
+    let query = "";
+    let sortMode = "default";
+    let selectedProduct = null;
+
+    const fmtIQD = (n) => Number(n || 0).toLocaleString("ar-IQ") + " د.ع";
+    const catLabel = (c) => ({
+      live: "تطبيقات اللايف",
+      games: "ألعاب",
+      pc: "تطبيقات PC",
+      watani: "الوطني",
+      jazeera: "الجزيرة",
+      balance: "رصيد وشحن",
+      cards: "بطاقات إلكترونية"
+    }[c] || c);
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+    }
+
+    function applyTheme() {
+      const light = load(KEY_T, "dark") === "light";
+      document.body.classList.toggle("light", light);
+      $("themeBtn").textContent = light ? "داكن" : "فاتح";
+    }
+
+    function updateStats() {
+      $("statProducts").textContent = String(products.length);
+      $("statOrders").textContent = String(orders.length);
+      $("ordersCount").textContent = String(orders.length);
+      $("statWa").textContent = waPhone ? "+" + waPhone : "غير محدد";
+    }
+
+    function renderProducts() {
+      let list = products.filter((p) => {
+        const okCat = activeCat === "all" || p.cat === activeCat;
+        const okQ = !query || (p.name + " " + p.note).toLowerCase().includes(query.toLowerCase());
+        return okCat && okQ;
+      });
+      if (sortMode === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
+      if (sortMode === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
+
+      $("productsGrid").innerHTML = list.map((p) => `
+        <article class="card">
+          <div>
+            <span class="badge">${catLabel(p.cat)}</span>
+            <h3 style="margin-top:8px;font-size:15px;font-weight:900;">${p.name}</h3>
+            <p style="color:var(--muted);font-size:12px;margin-top:4px;">${p.note || ""}</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="price">${fmtIQD(p.price)}</span>
+            <button class="btn-gold" type="button" onclick="window.__buy('${p.id}')">اطلب الآن</button>
+          </div>
+        </article>
+      `).join("") || "<p style='color:var(--muted)'>لا توجد منتجات مطابقة.</p>";
+    }
+
+    function renderOrders() {
+      updateStats();
+      $("ordersList").innerHTML = orders.map((o) => `
+        <div class="item-row">
+          <div style="display:flex;gap:10px;align-items:center;">
+            ${o.receipt ? `<img class="receipt-thumb" src="${o.receipt}" alt="إيصال" />` : ""}
+            <div>
+              <strong>${o.code}</strong> — ${o.productName}
+              <br><small style="color:var(--muted)">حساب: ${o.account} • ${o.wallet}${o.note ? " • " + o.note : ""}</small>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="price">${fmtIQD(o.price)}</span>
+            <button class="btn-soft" type="button" onclick="window.__copy('${o.code}')">نسخ</button>
+          </div>
+        </div>
+      `).join("") || "<p style='color:var(--muted)'>لا توجد طلبات مسجلة بعد.</p>";
+    }
+
+    function renderAdmin() {
+      $("adminProductsList").innerHTML = products.map((p) => `
+        <div class="item-row">
+          <div><strong>${p.name}</strong> (${catLabel(p.cat)}) — ${fmtIQD(p.price)}</div>
+          <button class="pill" type="button" onclick="window.__del('${p.id}')">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    async function compressReceipt(file) {
+      if (!file) return "";
+      const dataUrl = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+      const img = await new Promise((resolve) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => resolve(null);
+        i.src = dataUrl;
+      });
+      if (!img) return "";
+      const maxW = 720;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.65);
+    }
+
+    window.__buy = (id) => {
+      selectedProduct = products.find((p) => p.id === id);
+      if (!selectedProduct) return;
+      $("cTitle").textContent = `طلب: ${selectedProduct.name} (${fmtIQD(selectedProduct.price)})`;
+      $("checkoutModal").classList.add("open");
+    };
+
+    window.__copy = (code) => {
+      navigator.clipboard?.writeText(code).catch(() => {});
+      toast("تم نسخ الرمز: " + code);
+    };
+
+    window.__del = (id) => {
+      products = products.filter((p) => p.id !== id);
+      save(KEY_P, products);
+      renderProducts();
+      renderAdmin();
+      updateStats();
+      toast("تم حذف المنتج");
+    };
+
+    $("themeBtn").onclick = () => {
+      const next = load(KEY_T, "dark") === "dark" ? "light" : "dark";
+      save(KEY_T, next);
+      applyTheme();
+    };
+    $("ordersBtn").onclick = () => { renderOrders(); $("ordersPanel").style.display = "flex"; };
+    $("closeOrdersBtn").onclick = () => { $("ordersPanel").style.display = "none"; };
+    $("waConfigBtn").onclick = () => { $("waInput").value = waPhone; $("waModal").classList.add("open"); };
+    $("closeWaBtn").onclick = () => $("waModal").classList.remove("open");
+    $("adminBtn").onclick = () => { $("pinInput").value = ""; $("pinModal").classList.add("open"); };
+    $("closePinBtn").onclick = () => $("pinModal").classList.remove("open");
+    $("closeCheckoutBtn").onclick = () => $("checkoutModal").classList.remove("open");
+    $("closeAdminBtn").onclick = () => { $("adminPanel").style.display = "none"; };
+
+    $("waForm").onsubmit = (e) => {
+      e.preventDefault();
+      waPhone = $("waInput").value.replace(/[^0-9]/g, "");
+      save(KEY_W, waPhone);
+      updateStats();
+      $("waModal").classList.remove("open");
+      toast("تم حفظ رقم الواتساب");
+    };
+
+    document.querySelectorAll(".cat-btn").forEach((b) => {
+      b.onclick = () => {
+        activeCat = b.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach((x) => x.classList.toggle("active", x === b));
+        renderProducts();
+      };
+    });
+
+    $("searchInput").oninput = (e) => { query = e.target.value.trim(); renderProducts(); };
+    $("sortSelect").onchange = (e) => { sortMode = e.target.value; renderProducts(); };
+
+    $("pinForm").onsubmit = (e) => {
+      e.preventDefault();
+      if ($("pinInput").value.trim() === PIN) {
+        $("pinModal").classList.remove("open");
+        $("adminPanel").style.display = "flex";
+        renderAdmin();
+        toast("تم فتح لوحة الإدارة");
+      } else toast("الرمز غير صحيح");
+    };
+
+    $("resetSeedBtn").onclick = () => {
+      products = [...SEED];
+      save(KEY_P, products);
+      renderProducts();
+      renderAdmin();
+      updateStats();
+      toast("تمت استعادة المنتجات الافتراضية");
+    };
+
+    $("addProductForm").onsubmit = (e) => {
+      e.preventDefault();
+      products.unshift({
+        id: "p-" + Date.now(),
+        name: $("pName").value.trim(),
+        cat: $("pCat").value,
+        price: Number($("pPrice").value) || 0,
+        note: $("pNote").value.trim() || "تفعيل سريع"
+      });
+      save(KEY_P, products);
+      e.target.reset();
+      renderProducts();
+      renderAdmin();
+      updateStats();
+      toast("تمت إضافة المنتج");
+    };
+
+    $("checkoutForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!selectedProduct) return;
+      const code = "LC-" + Math.floor(100000 + Math.random() * 900000);
+      const file = $("cReceipt").files?.[0];
+      const receipt = await compressReceipt(file);
+
+      const order = {
+        code,
+        productName: selectedProduct.name,
+        price: selectedProduct.price,
+        account: $("cAccount").value.trim(),
+        wallet: $("cWallet").value,
+        note: $("cNote").value.trim(),
+        receipt
+      };
+      orders.unshift(order);
+      save(KEY_O, orders);
+      renderOrders();
+      $("checkoutModal").classList.remove("open");
+      e.target.reset();
+
+      const text = encodeURIComponent(
+        `طلب جديد في لقطة كارد\nرقم الطلب: ${code}\nالخدمة: ${order.productName}\nالسعر: ${fmtIQD(order.price)}\nالحساب/المعرف: ${order.account}\nالدفع: ${order.wallet}${order.note ? "\nملاحظة: " + order.note : ""}`
+      );
+      if (waPhone) window.open(`https://wa.me/${waPhone}?text=${text}`, "_blank");
+      toast("تم تسجيل الطلب: " + code);
+    };
+
+    applyTheme();
+    updateStats();
+    renderProducts();
+    renderOrders();
+  })();
+  </script>
+</body>
+</html>
