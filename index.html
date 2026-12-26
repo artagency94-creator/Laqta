@@ -593,6 +593,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
   <script>
   (function () {
     const PREFIX = "laqta_v19_";
@@ -609,7 +610,30 @@
       { id: "little-women", title: "Little Women", type: "movie", genre: "دراما", year: 2019, rating: 7.8, quality: "1080p FHD", isLive: false, url: "", desc: "دراما كلاسيكية بترجمة عربية.", bg: "linear-gradient(145deg,#272219,#0c0e13)", episodes: [] }
     ];
 
+    const EXTRA_CHANNELS = [
+      { id: "live-2", title: "لقطة مباشر 2", type: "live", genre: "مباشر", year: 2026, rating: 8.7, quality: "4K", isLive: true, url: "", desc: "قناة بث مباشر إضافية للأخبار والتغطيات.", bg: "linear-gradient(145deg,#3b1118,#0b0d12)", episodes: [] },
+      { id: "sports-1", title: "لقطة رياضة 1", type: "sports", genre: "رياضة", year: 2026, rating: 8.9, quality: "4K", isLive: true, url: "", desc: "بث مباشر للمباريات والبطولات الكبرى.", bg: "linear-gradient(145deg,#3b2606,#0c0e14)", episodes: [] },
+      { id: "sports-2", title: "لقطة رياضة 2", type: "sports", genre: "رياضة", year: 2026, rating: 8.5, quality: "1080p FHD", isLive: true, url: "", desc: "قناة رياضية ثانية للاستوديوهات والإعادات.", bg: "linear-gradient(145deg,#132c1d,#0b0e13)", episodes: [] },
+      { id: "live-cinema", title: "لقطة سينما", type: "live", genre: "أفلام مباشر", year: 2026, rating: 8.8, quality: "4K", isLive: true, url: "", desc: "بث سينمائي متواصل لباقة أفلام لقطة.", bg: "linear-gradient(145deg,#2a1938,#0b0d12)", episodes: [] },
+      { id: "live-drama", title: "لقطة دراما", type: "live", genre: "مسلسلات مباشر", year: 2026, rating: 8.4, quality: "1080p FHD", isLive: true, url: "", desc: "قناة عرض متواصل للمسلسلات العربية والعالمية.", bg: "linear-gradient(145deg,#2d1d12,#0c0e13)", episodes: [] },
+      { id: "live-kids", title: "لقطة عائلة", type: "live", genre: "عائلي", year: 2026, rating: 8.3, quality: "1080p FHD", isLive: true, url: "", desc: "بث مباشر مخصص للأسرة والترفيه.", bg: "linear-gradient(145deg,#12293a,#0b0d12)", episodes: [] }
+    ];
+
+    const MORE_CHANNELS = [
+      { id: "iq-live", title: "بغداد مباشر", type: "live", genre: "مباشر", year: 2026, rating: 8.8, quality: "4K", isLive: true, url: "", desc: "تغطيات محلية وأحداث يومية مباشرة.", bg: "linear-gradient(145deg,#381512,#0b0d12)", episodes: [] },
+      { id: "rafidain-news", title: "الرافدين إخبارية", type: "live", genre: "أخبار", year: 2026, rating: 8.5, quality: "1080p FHD", isLive: true, url: "", desc: "نشرة أخبار مستمرة ومتابعات عاجلة.", bg: "linear-gradient(145deg,#172438,#0b0d13)", episodes: [] },
+      { id: "sports-3", title: "لقطة رياضة 3", type: "sports", genre: "رياضة", year: 2026, rating: 8.4, quality: "1080p FHD", isLive: true, url: "", desc: "مباريات وتغطيات رياضية إضافية.", bg: "linear-gradient(145deg,#143022,#0b0e13)", episodes: [] },
+      { id: "sports-4", title: "لقطة رياضة 4", type: "sports", genre: "رياضة", year: 2026, rating: 8.2, quality: "720p HD", isLive: true, url: "", desc: "متابعة نتائج وإعادات المباريات.", bg: "linear-gradient(145deg,#352509,#0c0e14)", episodes: [] },
+      { id: "live-action", title: "لقطة أكشن", type: "live", genre: "أفلام مباشر", year: 2026, rating: 8.9, quality: "4K", isLive: true, url: "", desc: "بث متواصل لأفلام الأكشن والمغامرة.", bg: "linear-gradient(145deg,#3a1219,#0b0d12)", episodes: [] },
+      { id: "live-comedy", title: "لقطة كوميديا", type: "live", genre: "ترفيه", year: 2026, rating: 8.3, quality: "1080p FHD", isLive: true, url: "", desc: "عروض كوميدية وحلقات خفيفة.", bg: "linear-gradient(145deg,#33290e,#0c0e13)", episodes: [] },
+      { id: "live-doc", title: "لقطة وثائقي", type: "live", genre: "وثائقي", year: 2026, rating: 9.0, quality: "4K", isLive: true, url: "", desc: "أفلام وثائقية عن الطبيعة والتاريخ.", bg: "linear-gradient(145deg,#102d33,#0b0d12)", episodes: [] },
+      { id: "live-anime", title: "لقطة أنمي", type: "live", genre: "أنمي", year: 2026, rating: 8.7, quality: "1080p FHD", isLive: true, url: "", desc: "بث مستمر لحلقات الأنمي.", bg: "linear-gradient(145deg,#2a163b,#0b0d12)", episodes: [] },
+      { id: "live-music", title: "لقطة طرب وشرقي", type: "live", genre: "موسيقى", year: 2026, rating: 8.6, quality: "1080p FHD", isLive: true, url: "", desc: "حفلات ومقاطع موسيقية مختارة.", bg: "linear-gradient(145deg,#331c10,#0c0e13)", episodes: [] },
+      { id: "live-247", title: "لقطة 24/7", type: "live", genre: "منوعات", year: 2026, rating: 8.8, quality: "4K", isLive: true, url: "", desc: "مختارات لقطة على مدار الساعة.", bg: "linear-gradient(145deg,#242116,#0b0d12)", episodes: [] }
+    ];
+
     const cloneSeed = () => JSON.parse(JSON.stringify(SEED));
+    const cloneChannels = (list) => JSON.parse(JSON.stringify(list));
 
     function readStore(key, fallback) {
       try {
@@ -693,6 +717,44 @@
       });
     }
 
+    function mergeChannels(items) {
+      const source = Array.isArray(items) && items.length ? cloneChannels(items) : [];
+      const existing = new Set(state.media.map((m) => m.id));
+      const added = source.filter((ch) => !existing.has(ch.id));
+      state.media = [...added, ...state.media];
+      writeStore("media", state.media);
+      renderAll();
+      toast(`تمت إضافة ${added.length} قنوات`);
+      return added.map((m) => m.id);
+    }
+
+    function attachStream(video, url) {
+      if (!video) return;
+      if (window.hlsInstance) {
+        window.hlsInstance.destroy();
+        window.hlsInstance = null;
+      }
+      if (!url) {
+        video.pause();
+        video.removeAttribute("src");
+        video.classList.add("hidden");
+        return;
+      }
+      video.classList.remove("hidden");
+      if (/\.m3u8(\?|$)/i.test(url) && !video.canPlayType("application/vnd.apple.mpegurl")) {
+        if (window.Hls && window.Hls.isSupported()) {
+          const hls = new window.Hls({ enableWorker: true });
+          hls.loadSource(url);
+          hls.attachMedia(video);
+          window.hlsInstance = hls;
+          video.play().catch(() => {});
+          return;
+        }
+      }
+      video.src = url;
+      video.play().catch(() => video.classList.add("hidden"));
+    }
+
     function toggleFav(id) {
       if (isFav(id)) {
         state.favs = state.favs.filter((x) => x !== id);
@@ -715,8 +777,7 @@
     function closeModal(id) {
       if (id === "playerModal") {
         stopLoop();
-        const v = $("videoEl");
-        if (v) { v.pause(); v.removeAttribute("src"); }
+        attachStream($("videoEl"), "");
       }
       const el = $(id);
       if (el) el.classList.remove("open");
@@ -946,16 +1007,7 @@
       $("pTitle").textContent = item.title;
       $("pMeta").textContent = `${labelType(item.type)} • ${qSel.value} • منتظر الاسدي`;
 
-      const video = $("videoEl");
-      if (url) {
-        video.classList.remove("hidden");
-        video.src = url;
-        video.play().catch(() => video.classList.add("hidden"));
-      } else {
-        video.pause();
-        video.removeAttribute("src");
-        video.classList.add("hidden");
-      }
+      attachStream($("videoEl"), url || "");
 
       openModal("playerModal");
       stopLoop();
@@ -1088,10 +1140,7 @@
       if (!file) return;
       if (state.blobUrl) URL.revokeObjectURL(state.blobUrl);
       state.blobUrl = URL.createObjectURL(file);
-      const v = $("videoEl");
-      v.classList.remove("hidden");
-      v.src = state.blobUrl;
-      v.play().catch(() => {});
+      attachStream($("videoEl"), state.blobUrl);
       toast("تم تحميل ملف MP4 المحلي");
     });
 
@@ -1107,13 +1156,67 @@
         theme: state.theme,
         filter: state.typeFilter
       }),
-      theme: (mode) => { state.theme = mode === "light" || mode === "dark" ? mode : (state.theme === "dark" ? "light" : "dark"); writeStore("theme", state.theme); applyTheme(); return state.theme; },
-      filter: (type) => { state.typeFilter = type || "all"; document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === state.typeFilter)); renderCatalog(); return state.typeFilter; },
-      search: (q) => { state.query = String(q || ""); $("searchInput").value = state.query; renderCatalog(); return state.query; },
-      openAdmin: (pin) => { if (String(pin || PIN) === PIN) { closeModal("pinModal"); $("adminPanel").classList.add("open"); return true; } return false; },
-      restore: () => { restoreLibrary(); return state.media.length; },
-      resetStorage: () => { try { Object.keys(window.localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => window.localStorage.removeItem(k)); } catch (_) {} restoreLibrary(); return true; },
-      play: (id) => { const item = findItem(id); if (!item) return false; openPlayer(item, item.url || ""); return item.id; }
+      theme: (mode) => {
+        state.theme = mode === "light" || mode === "dark" ? mode : (state.theme === "dark" ? "light" : "dark");
+        writeStore("theme", state.theme);
+        applyTheme();
+        return state.theme;
+      },
+      filter: (type) => {
+        state.typeFilter = type || "all";
+        state.dockMode = state.typeFilter === "all" ? "home" : "browse";
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === state.typeFilter));
+        renderCatalog();
+        syncDock();
+        return state.typeFilter;
+      },
+      search: (q) => {
+        state.query = String(q || "");
+        $("searchInput").value = state.query;
+        renderCatalog();
+        return state.query;
+      },
+      openAdmin: (pin) => {
+        if (String(pin || PIN) === PIN) {
+          closeModal("pinModal");
+          $("adminPanel").classList.add("open");
+          return true;
+        }
+        return false;
+      },
+      addChannels: (items) => mergeChannels(Array.isArray(items) && items.length ? items : EXTRA_CHANNELS),
+      addMoreChannels: (items) => mergeChannels(Array.isArray(items) && items.length ? items : MORE_CHANNELS),
+      addAllChannels: () => mergeChannels([...EXTRA_CHANNELS, ...MORE_CHANNELS]),
+      setStream: (id, url) => {
+        const item = state.media.find((m) => m.id === id);
+        if (!item) return false;
+        item.url = String(url || "").trim();
+        writeStore("media", state.media);
+        renderAll();
+        toast("تم تحديث رابط البث");
+        return { id: item.id, url: item.url };
+      },
+      setSportsStream: (url) => window.LaqtaCommands.setStream("sports-cup", url),
+      clearStream: (id) => window.LaqtaCommands.setStream(id, ""),
+      listStreams: () => state.media.map((m) => ({ id: m.id, title: m.title, url: m.url || "" })),
+      restore: () => {
+        restoreLibrary();
+        return state.media.length;
+      },
+      resetStorage: () => {
+        try {
+          Object.keys(window.localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => window.localStorage.removeItem(k));
+        } catch (_) {}
+        restoreLibrary();
+        return true;
+      },
+      play: (id, overrideUrl) => {
+        const item = findItem(id);
+        if (!item) return false;
+        const targetUrl = typeof overrideUrl === "string" ? overrideUrl.trim() : (item.url || "");
+        openPlayer(item, targetUrl);
+        return item.id;
+      }
     };
 
     applyTheme();
